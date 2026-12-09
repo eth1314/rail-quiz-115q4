@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="gas-app-url" content="<?= typeof appUrl !== 'undefined' ? appUrl : '' ?>" />
+  <title>115年第4季有獎徵答活動 — 後台統計與滿分抽獎系統</title>
+  <style>
+    /* ==================== 主題色票變數（與前台同步） ==================== */
+    :root,
+    [data-theme="warm"] {
+      --bg: #fbf6ee;
+      --bg-pattern: radial-gradient(circle at 15% 15%, #fde8d7 0%, transparent 42%),
+                    radial-gradient(circle at 85% 10%, #e4efe4 0%, transparent 38%);
+      --surface: #ffffff;
+      --surface-soft: #fff9f2;
+      --text: #3d2f28;
+      --muted: #78655a;
+      --primary: #d96b43;
+      --primary-hover: #c05630;
+      --primary-soft: #fdebe2;
+      --secondary: #5e8b7e;
+      --secondary-soft: #e6f1ed;
+      --border: #ecd9c9;
+      --success: #2f7d5b;
+      --success-bg: #e7f5ee;
+      --danger: #c44536;
+      --danger-bg: #fdeceb;
+      --warning: #b36b00;
+      --warning-bg: #fff4df;
+      --shadow: 0 10px 30px rgba(130, 82, 50, 0.08);
+      --radius: 18px;
+      --radius-sm: 10px;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    [data-theme="classic"] {
+      --bg: #f4f4f5;
+      --bg-pattern: linear-gradient(180deg, #fafafa 0%, #ededf0 100%);
+      --surface: #ffffff;
+      --surface-soft: #fafafa;
+      --text: #18181b;
+      --muted: #52525b;
+      --primary: #c81e1e;
+      --primary-hover: #9b1c1c;
+      --primary-soft: #fee2e2;
+      --secondary: #18181b;
+      --secondary-soft: #e4e4e7;
+      --border: #d4d4d8;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #a16207;
+      --warning-bg: #fef9c3;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    [data-theme="tech"] {
+      --bg: #eef4fb;
+      --bg-pattern: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 45%),
+                    radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.12) 0%, transparent 45%);
+      --surface: #ffffff;
+      --surface-soft: #f5f9ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --secondary: #0284c7;
+      --secondary-soft: #e0f2fe;
+      --border: #cbd5e1;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
+      --danger: #be123c;
+      --danger-bg: #ffe4e6;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --shadow: 0 12px 32px rgba(30, 58, 138, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    [data-theme="gov"] {
+      --bg: #eef2f0;
+      --bg-pattern: linear-gradient(160deg, #e7eeea 0%, #f5f7f6 100%);
+      --surface: #ffffff;
+      --surface-soft: #f6f9f7;
+      --text: #1c2b24;
+      --muted: #4d6358;
+      --primary: #1f5c47;
+      --primary-hover: #164434;
+      --primary-soft: #dcece5;
+      --secondary: #1e40af;
+      --secondary-soft: #e0e7ff;
+      --border: #c6d6ce;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #92400e;
+      --warning-bg: #fef3c7;
+      --shadow: 0 8px 24px rgba(22, 68, 52, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .mode-badge.is-demo {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nav-link {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .nav-link:hover {
+      background: var(--primary-soft);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+
+    /* 登入鎖定面板 */
+    .lock-card {
+      max-width: 460px;
+      margin: 48px auto;
+      text-align: center;
+      padding: 34px 28px;
+    }
+
+    .lock-icon {
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    .text-input, .number-input, .filter-select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .text-input:focus, .number-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+
+    .btn-neutral {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 22px;
+    }
+
+    /* 後台主頁標頭 */
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .dash-title {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+    }
+
+    .dash-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-tag.closed {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* KPI 卡片網格 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 100%);
+      border-color: var(--primary);
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--primary);
+    }
+
+    .kpi-foot {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* 圖表區 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 126px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .bar-label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bar-label.is-perfect {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--secondary);
+      transition: width 0.35s ease;
+    }
+
+    .bar-fill.is-perfect {
+      background: var(--primary);
+    }
+
+    .bar-count {
+      text-align: right;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 抽獎機專區 */
+    .lottery-card {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, var(--surface-soft) 0%, var(--surface) 100%);
+    }
+
+    .lottery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    .lottery-stage {
+      padding: 26px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1.5px dashed var(--primary);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .rolling-box {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .winner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .winner-chip {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--success-bg);
+      border: 1.5px solid var(--success);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .winner-rank {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .winner-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .winner-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .pool-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pool-pill {
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .pool-pill.drawn {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    /* 資料表格與匯出 */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill-muted {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- 頂部工具列 -->
+    <div class="top-bar">
+      <div id="modeBadge" class="mode-badge">模式偵測中...</div>
+      <div class="top-actions">
+        <select id="themeSelect" class="theme-select" aria-label="切換設計風格">
+          <option value="warm">3. 溫暖柔和插畫風（預設）</option>
+          <option value="classic">1. 紅白黑簡明專業風</option>
+          <option value="tech">2. 現代科技藍商務風</option>
+          <option value="gov">4. 鐵道公部門沉穩風</option>
+        </select>
+        <a id="frontLink" class="nav-link" href="./index.html">返回前台測驗頁</a>
+      </div>
+    </div>
+
+    <!-- 密碼驗證鎖定畫面 -->
+    <section id="lockSection" class="card lock-card">
+      <div class="lock-icon" aria-hidden="true">🔐</div>
+      <h1 style="margin: 0 0 8px; font-size: 1.35rem;">後台統計與抽獎管理登入</h1>
+      <p style="margin: 0 0 18px; font-size: 0.92rem; color: var(--muted);">
+        交通部鐵道局南部工程分局「廉政小叮嚀」<br />115年第4季有獎徵答活動
+      </p>
+      <form id="loginForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <input
+          id="passwordInput"
+          type="password"
+          class="text-input"
+          placeholder="請輸入管理員密碼"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">驗證並進入後台</button>
+      </form>
+      <div id="loginError" class="error-msg"></div>
+      <p id="demoHint" style="display: none; font-size: 0.84rem; color: var(--warning); background: var(--warning-bg); padding: 8px 12px; border-radius: 8px; margin-top: 12px;">
+        本機 Demo 模式預設測試密碼：<strong>rail115q4</strong>
+      </p>
+    </section>
+
+    <!-- 後台主內容（登入後顯示） -->
+    <main id="dashboardSection" style="display: none;">
+      <section class="card">
+        <div class="dash-header">
+          <div>
+            <h1 id="dashTitle" class="dash-title">115年第4季有獎徵答活動 — 統計與抽獎儀表板</h1>
+            <p class="dash-sub">
+              截止時間：<span id="dashDeadline">115 年 12 月 25 日（星期五）17:00 止</span>
+              ｜ 資料更新時間：<span id="dashSyncTime">-</span>
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span id="activityStatusTag" class="status-tag">收件進行中</span>
+            <button type="button" id="refreshBtn" class="btn btn-neutral">重新整理數據</button>
+          </div>
+        </div>
+
+        <div id="demoAdminTools" style="display: none; margin-bottom: 16px; padding: 10px 14px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 0.88rem; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <span><strong>本機測試模式：</strong>目前讀取瀏覽器暫存資料（LocalStorage）。</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="seedDemoBtn" class="btn btn-neutral" style="padding: 6px 12px; font-size: 0.82rem;">載入模擬測試名單</button>
+            <button type="button" id="clearDemoBtn" class="btn btn-neutral" style="padding: 6px 12px; font-size: 0.82rem;">清空本機測試資料</button>
+          </div>
+        </div>
+
+        <!-- KPI 統計指標 -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">有效參與人數（去重）</div>
+            <div id="kpiUnique" class="kpi-value">0</div>
+            <div id="kpiRawFoot" class="kpi-foot">總提交人次：0（同人採最後一次）</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label">全對合格人數（9 / 9 題）</div>
+            <div id="kpiPerfect" class="kpi-value">0</div>
+            <div id="kpiPerfectRate" class="kpi-foot">全對合格率：0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均答對題數</div>
+            <div id="kpiAvgCorrect" class="kpi-value">0</div>
+            <div id="kpiAvgScore" class="kpi-foot">平均換算分數：0 分</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">已抽出中獎人數</div>
+            <div id="kpiWinners" class="kpi-value">0</div>
+            <div id="kpiRemainingPool" class="kpi-foot">尚餘未中獎合格者：0 人</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分布與題目分析圖表 -->
+      <div class="charts-grid">
+        <section class="card">
+          <h2 class="section-title">
+            <span>一、答對題數／分數分布圖</span>
+            <span style="font-size: 0.8rem; color: var(--muted);">依有效去重人數統計</span>
+          </h2>
+          <div id="distChart" class="bar-list"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="section-title">
+            <span>二、各題答對率分析</span>
+            <span style="font-size: 0.8rem; color: var(--muted);">Q7 為複選題</span>
+          </h2>
+          <div id="questionChart" class="bar-list"></div>
+        </section>
+      </div>
+
+      <!-- 滿分專屬抽獎機 -->
+      <section class="card lottery-card">
+        <div class="section-title">
+          <h2 style="margin: 0; font-size: 1.2rem;">三、全部題數皆答對專屬抽獎機</h2>
+          <span id="eligibleCountBadge" class="pill-ok">符合抽獎資格：0 人</span>
+        </div>
+
+        <div class="lottery-controls">
+          <label style="font-weight: 700; font-size: 0.94rem;">
+            本次抽出名額：
+            <input id="drawCountInput" type="number" min="1" max="100" value="3" class="number-input" style="width: 82px; margin-left: 6px;" />
+            名
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer;">
+            <input id="noRepeatCheckbox" type="checkbox" checked style="width: 17px; height: 17px; accent-color: var(--primary);" />
+            不重複中獎（自動排除本場已抽出人員）
+          </label>
+          <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="drawBtn" class="btn btn-primary">🎲 開始抽獎</button>
+            <button type="button" id="resetWinnersBtn" class="btn btn-neutral">重置中獎名單</button>
+            <button type="button" id="exportWinnersBtn" class="btn btn-outline">匯出中獎名單 (.csv)</button>
+          </div>
+        </div>
+
+        <div class="lottery-stage">
+          <div id="rollingBox" class="rolling-box">準備就緒，請按「開始抽獎」抽出幸運得主</div>
+          <div id="lotterySubMsg" style="font-size: 0.88rem; color: var(--muted);">
+            僅從「全部 9 題皆答對」的有效參與者中隨機抽出
+          </div>
+          <div id="winnerGrid" class="winner-grid"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.9rem; font-weight: 700; color: var(--muted);">
+            合格抽獎候選名單一覽（綠底為本場已中獎）：
+          </div>
+          <div id="eligiblePoolBadges" class="pool-badges"></div>
+        </div>
+      </section>
+
+      <!-- 作答紀錄表與匯出 -->
+      <section class="card">
+        <div class="table-toolbar">
+          <h2 style="margin: 0; font-size: 1.12rem;">四、作答成績明細與資料匯出</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="exportValidCsvBtn" class="btn btn-secondary">匯出有效成績單 (.csv)</button>
+            <button type="button" id="exportAllCsvBtn" class="btn btn-neutral">匯出全部原始紀錄 (.csv)</button>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="table-filters">
+            <select id="recordFilter" class="filter-select" aria-label="篩選顯示名單">
+              <option value="valid">有效參與名單（同人僅採最後一次）</option>
+              <option value="perfect">僅顯示全對合格名單（9 / 9 題）</option>
+              <option value="all">全部原始提交紀錄（含重複作答）</option>
+            </select>
+            <input id="searchInput" type="search" class="text-input" placeholder="搜尋姓名、單位或分機..." style="padding: 8px 12px;" />
+          </div>
+          <span id="tableCountInfo" style="font-size: 0.86rem; color: var(--muted); font-weight: 700;">共 0 筆</span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>提交時間</th>
+                <th>服務單位</th>
+                <th>答題者姓名</th>
+                <th>分機號碼</th>
+                <th>答對題數</th>
+                <th>換算分數</th>
+                <th>抽獎資格</th>
+                <th>採計狀態</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.write('<scr' + 'ipt src="./demo-local.js"><\/scr' + 'ipt>');
+    }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEMO_STORAGE_KEY = 'rail_integrity_quiz_115q4_records';
+      const THEME_STORAGE_KEY = 'rail_integrity_quiz_theme';
+      const DEFAULT_DEADLINE_ISO = '2026-12-25T17:00:00+08:00';
+      const DEFAULT_DEADLINE_DISPLAY = '115 年 12 月 25 日（星期五）17:00 止';
+      const TOTAL_QUESTIONS = 9;
+
+      const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxizDSqYBChNfYkAOEtdxxVeMgfJsiMvBY-unXipgeBU1FfI-BqcV60aIy7MWeRg-_9/exec';
+      const isGasEnv = typeof google !== 'undefined' && Boolean(google.script && google.script.run);
+      const isRemoteGasFetch = !isGasEnv && /^https?:$/i.test(window.location.protocol) && GAS_API_URL.indexOf('https://script.google.com/') === 0;
+      const memoryStorage = {};
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : (memoryStorage[key] || null);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        memoryStorage[key] = String(val);
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, String(val));
+        } catch (e) {
+          // 忽略部分瀏覽器本機 file:// 或無痕模式之 localStorage 限制
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        delete memoryStorage[key];
+        try {
+          if (window.localStorage) window.localStorage.removeItem(key);
+        } catch (e) {
+          // 忽略限制
+        }
+      }
+
+      const state = {
+        password: '',
+        data: null,
+        winners: [],
+        isDrawing: false
+      };
+
+      const el = {
+        modeBadge: document.getElementById('modeBadge'),
+        themeSelect: document.getElementById('themeSelect'),
+        frontLink: document.getElementById('frontLink'),
+        lockSection: document.getElementById('lockSection'),
+        loginForm: document.getElementById('loginForm'),
+        passwordInput: document.getElementById('passwordInput'),
+        loginBtn: document.getElementById('loginBtn'),
+        loginError: document.getElementById('loginError'),
+        demoHint: document.getElementById('demoHint'),
+        dashboardSection: document.getElementById('dashboardSection'),
+        dashDeadline: document.getElementById('dashDeadline'),
+        dashSyncTime: document.getElementById('dashSyncTime'),
+        activityStatusTag: document.getElementById('activityStatusTag'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        demoAdminTools: document.getElementById('demoAdminTools'),
+        seedDemoBtn: document.getElementById('seedDemoBtn'),
+        clearDemoBtn: document.getElementById('clearDemoBtn'),
+        kpiUnique: document.getElementById('kpiUnique'),
+        kpiRawFoot: document.getElementById('kpiRawFoot'),
+        kpiPerfect: document.getElementById('kpiPerfect'),
+        kpiPerfectRate: document.getElementById('kpiPerfectRate'),
+        kpiAvgCorrect: document.getElementById('kpiAvgCorrect'),
+        kpiAvgScore: document.getElementById('kpiAvgScore'),
+        kpiWinners: document.getElementById('kpiWinners'),
+        kpiRemainingPool: document.getElementById('kpiRemainingPool'),
+        distChart: document.getElementById('distChart'),
+        questionChart: document.getElementById('questionChart'),
+        eligibleCountBadge: document.getElementById('eligibleCountBadge'),
+        drawCountInput: document.getElementById('drawCountInput'),
+        noRepeatCheckbox: document.getElementById('noRepeatCheckbox'),
+        drawBtn: document.getElementById('drawBtn'),
+        resetWinnersBtn: document.getElementById('resetWinnersBtn'),
+        exportWinnersBtn: document.getElementById('exportWinnersBtn'),
+        rollingBox: document.getElementById('rollingBox'),
+        lotterySubMsg: document.getElementById('lotterySubMsg'),
+        winnerGrid: document.getElementById('winnerGrid'),
+        eligiblePoolBadges: document.getElementById('eligiblePoolBadges'),
+        recordFilter: document.getElementById('recordFilter'),
+        searchInput: document.getElementById('searchInput'),
+        tableCountInfo: document.getElementById('tableCountInfo'),
+        recordsTbody: document.getElementById('recordsTbody'),
+        exportValidCsvBtn: document.getElementById('exportValidCsvBtn'),
+        exportAllCsvBtn: document.getElementById('exportAllCsvBtn')
+      };
+
+      function init() {
+        setupTheme();
+        setupEnvironmentLinks();
+        bindEvents();
+
+        if (isGasEnv) {
+          el.modeBadge.textContent = '正式連線模式（Google 試算表）';
+          el.modeBadge.classList.remove('is-demo');
+        } else if (isRemoteGasFetch) {
+          el.modeBadge.textContent = '正式連線模式（GitHub Pages × Google 試算表）';
+          el.modeBadge.classList.remove('is-demo');
+        } else {
+          el.modeBadge.textContent = '本機模擬測試模式（Demo Mode）';
+          el.modeBadge.classList.add('is-demo');
+          el.demoHint.style.display = 'block';
+          el.demoAdminTools.style.display = 'flex';
+        }
+      }
+
+      function setupTheme() {
+        const saved = safeGetStorage(THEME_STORAGE_KEY) || 'warm';
+        applyTheme(saved);
+        el.themeSelect.value = saved;
+      }
+
+      function applyTheme(theme) {
+        const valid = ['warm', 'classic', 'tech', 'gov'].includes(theme) ? theme : 'warm';
+        document.documentElement.setAttribute('data-theme', valid);
+        safeSetStorage(THEME_STORAGE_KEY, valid);
+      }
+
+      function setupEnvironmentLinks() {
+        const meta = document.querySelector('meta[name="gas-app-url"]');
+        const rawUrl = meta ? (meta.getAttribute('content') || '') : '';
+        if (isGasEnv && rawUrl.indexOf('http') === 0) {
+          el.frontLink.href = rawUrl;
+        } else if (isGasEnv) {
+          el.frontLink.href = '?';
+        } else {
+          el.frontLink.href = './index.html';
+        }
+      }
+
+      function bindEvents() {
+        el.themeSelect.addEventListener('change', function (e) {
+          applyTheme(e.target.value);
+        });
+
+        el.loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const pwd = el.passwordInput.value.trim();
+          if (!pwd) return;
+          loadDashboard(pwd, true);
+        });
+
+        el.refreshBtn.addEventListener('click', function () {
+          if (state.password) loadDashboard(state.password, false);
+        });
+
+        el.recordFilter.addEventListener('change', renderTable);
+        el.searchInput.addEventListener('input', renderTable);
+
+        el.drawBtn.addEventListener('click', startLotteryDraw);
+        el.resetWinnersBtn.addEventListener('click', function () {
+          if (state.isDrawing) return;
+          state.winners = [];
+          el.rollingBox.textContent = '已重置本場抽獎名單，請按「開始抽獎」';
+          renderWinners();
+          renderEligiblePool();
+          updateWinnerKpis();
+        });
+
+        el.exportWinnersBtn.addEventListener('click', exportWinnersCsv);
+        el.exportValidCsvBtn.addEventListener('click', function () { exportRecordsCsv('valid'); });
+        el.exportAllCsvBtn.addEventListener('click', function () { exportRecordsCsv('all'); });
+
+        if (el.seedDemoBtn) {
+          el.seedDemoBtn.addEventListener('click', function () {
+            seedDemoRecords();
+            loadDashboard(state.password, false);
+          });
+        }
+        if (el.clearDemoBtn) {
+          el.clearDemoBtn.addEventListener('click', function () {
+            safeRemoveStorage(DEMO_STORAGE_KEY);
+            state.winners = [];
+            loadDashboard(state.password, false);
+          });
+        }
+      }
+
+      function loadDashboard(password, isLoginAttempt) {
+        el.loginError.textContent = '';
+        if (isLoginAttempt) {
+          el.loginBtn.disabled = true;
+          el.loginBtn.textContent = '正在驗證與讀取資料...';
+        }
+
+        const onRemoteSuccess = function (res) {
+          el.loginBtn.disabled = false;
+          el.loginBtn.textContent = '驗證並進入後台';
+          if (!res || !res.ok) {
+            el.loginError.textContent = (res && res.message) || '驗證失敗或無法讀取資料。';
+            return;
+          }
+          state.password = password;
+          state.data = res;
+          showDashboard();
+        };
+        const onRemoteError = function (err) {
+          el.loginBtn.disabled = false;
+          el.loginBtn.textContent = '驗證並進入後台';
+          el.loginError.textContent = '連線失敗：' + (err && err.message ? err.message : '未知錯誤');
+        };
+
+        if (isGasEnv) {
+          google.script.run
+            .withSuccessHandler(onRemoteSuccess)
+            .withFailureHandler(onRemoteError)
+            .getAdminDashboard(password);
+        } else if (isRemoteGasFetch) {
+          fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getAdminDashboard', password: password }),
+            redirect: 'follow'
+          })
+            .then(function (r) { return r.json(); })
+            .then(onRemoteSuccess)
+            .catch(onRemoteError);
+        } else {
+          const expected = window.__DEMO_ADMIN_PASS__ || 'rail115q4';
+          el.loginBtn.disabled = false;
+          el.loginBtn.textContent = '驗證並進入後台';
+          if (password !== expected) {
+            el.loginError.textContent = '管理員密碼錯誤（Demo 預設密碼為 rail115q4）。';
+            return;
+          }
+          state.password = password;
+          state.data = buildDemoDashboardData();
+          showDashboard();
+        }
+      }
+
+      function showDashboard() {
+        el.lockSection.style.display = 'none';
+        el.dashboardSection.style.display = 'block';
+        renderDashboard();
+      }
+
+      function renderDashboard() {
+        const d = state.data;
+        if (!d) return;
+
+        el.dashDeadline.textContent = d.deadlineDisplay || DEFAULT_DEADLINE_DISPLAY;
+        el.dashSyncTime.textContent = d.serverTimeDisplay || formatLocalDateTime(new Date());
+        el.activityStatusTag.textContent = d.isClosed ? '測驗已截止（可進行結算抽獎）' : '活動收件進行中';
+        el.activityStatusTag.classList.toggle('closed', Boolean(d.isClosed));
+
+        el.kpiUnique.textContent = d.stats.uniqueParticipants;
+        el.kpiRawFoot.textContent = '總提交人次：' + d.stats.totalSubmissions + '（重複 ' + d.stats.duplicateCount + ' 筆已去重）';
+        el.kpiPerfect.textContent = d.stats.perfectCount;
+        el.kpiPerfectRate.textContent = '全對合格率：' + d.stats.perfectRate + '%';
+        el.kpiAvgCorrect.textContent = d.stats.averageCorrect + ' / ' + d.totalQuestions;
+        el.kpiAvgScore.textContent = '平均換算分數：' + d.stats.averageScore + ' 分';
+
+        updateWinnerKpis();
+        renderDistributionChart();
+        renderQuestionChart();
+        renderEligiblePool();
+        renderWinners();
+        renderTable();
+      }
+
+      function updateWinnerKpis() {
+        const eligible = (state.data && state.data.eligibleParticipants) || [];
+        const drawnKeys = {};
+        state.winners.forEach(function (w) { drawnKeys[w.participantKey] = true; });
+        const remaining = eligible.filter(function (p) { return !drawnKeys[p.participantKey]; }).length;
+
+        el.kpiWinners.textContent = state.winners.length;
+        el.kpiRemainingPool.textContent = '尚餘未中獎合格者：' + remaining + ' 人';
+        el.eligibleCountBadge.textContent = '符合抽獎資格：' + eligible.length + ' 人';
+      }
+
+      function renderDistributionChart() {
+        const dist = (state.data && state.data.correctDistribution) || [];
+        const total = Math.max(1, (state.data && state.data.stats.uniqueParticipants) || 0);
+        const maxCount = Math.max(1, Math.max.apply(null, dist.map(function (x) { return x.count; })));
+
+        // 由 9 題（滿分）往下顯示到 0 題
+        const reversed = dist.slice().reverse();
+        el.distChart.innerHTML = reversed.map(function (item) {
+          const isPerfect = item.correctCount === TOTAL_QUESTIONS;
+          const widthPct = Math.round((item.count / maxCount) * 100);
+          const ratioPct = (state.data.stats.uniqueParticipants > 0)
+            ? Math.round((item.count / total) * 100)
+            : 0;
+          const approxScore = Math.round((item.correctCount / TOTAL_QUESTIONS) * 100);
+          const label = '答對 ' + item.correctCount + ' 題（' + approxScore + '分）';
+
+          return (
+            '<div class="bar-row">' +
+              '<span class="bar-label ' + (isPerfect ? 'is-perfect' : '') + '">' +
+                escapeHtml(label) + (isPerfect ? ' ★' : '') +
+              '</span>' +
+              '<div class="bar-track">' +
+                '<div class="bar-fill ' + (isPerfect ? 'is-perfect' : '') + '" style="width:' + widthPct + '%;"></div>' +
+              '</div>' +
+              '<span class="bar-count">' + item.count + '人 (' + ratioPct + '%)</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderQuestionChart() {
+        const qStats = (state.data && state.data.questionStats) || [];
+        el.questionChart.innerHTML = qStats.map(function (qs) {
+          const label = '第 ' + qs.index + ' 題' + (qs.type === 'multi' ? '（複選）' : '');
+          return (
+            '<div class="bar-row">' +
+              '<span class="bar-label">' + escapeHtml(label) + '</span>' +
+              '<div class="bar-track">' +
+                '<div class="bar-fill" style="width:' + qs.rate + '%;"></div>' +
+              '</div>' +
+              '<span class="bar-count">' + qs.rate + '% (' + qs.correctCount + ')</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderEligiblePool() {
+        const eligible = (state.data && state.data.eligibleParticipants) || [];
+        if (eligible.length === 0) {
+          el.eligiblePoolBadges.innerHTML = '<span style="color: var(--muted); font-size: 0.88rem;">目前尚無全部 9 題皆答對之參與者。</span>';
+          return;
+        }
+        const drawnKeys = {};
+        state.winners.forEach(function (w) { drawnKeys[w.participantKey] = true; });
+
+        el.eligiblePoolBadges.innerHTML = eligible.map(function (p) {
+          const isDrawn = Boolean(drawnKeys[p.participantKey]);
+          return (
+            '<span class="pool-pill ' + (isDrawn ? 'drawn' : '') + '">' +
+              (isDrawn ? '🎉 ' : '') +
+              escapeHtml(p.unit) + '｜' + escapeHtml(p.name) + '（分機 ' + escapeHtml(p.ext) + '）' +
+            '</span>'
+          );
+        }).join('');
+      }
+
+      function startLotteryDraw() {
+        if (state.isDrawing || !state.data) return;
+
+        const eligible = state.data.eligibleParticipants || [];
+        const noRepeat = el.noRepeatCheckbox.checked;
+        const drawnKeys = {};
+        state.winners.forEach(function (w) { drawnKeys[w.participantKey] = true; });
+
+        const candidates = noRepeat
+          ? eligible.filter(function (p) { return !drawnKeys[p.participantKey]; })
+          : eligible.slice();
+
+        if (candidates.length === 0) {
+          alert(eligible.length === 0
+            ? '目前沒有全部題數皆答對的合格參與者可供抽獎。'
+            : '所有合格參與者皆已中獎！如需重新抽獎，請先按「重置中獎名單」。');
+          return;
+        }
+
+        let count = parseInt(el.drawCountInput.value, 10);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > candidates.length) {
+          count = candidates.length;
+          el.drawCountInput.value = count;
+        }
+
+        // Fisher-Yates 洗牌抽選
+        const pool = candidates.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        const picked = pool.slice(0, count);
+
+        state.isDrawing = true;
+        el.drawBtn.disabled = true;
+        el.lotterySubMsg.textContent = '正在隨機抽出 ' + count + ' 位幸運得主...';
+
+        let tick = 0;
+        const totalTicks = 24;
+        const timer = setInterval(function () {
+          tick++;
+          const sample = candidates[Math.floor(Math.random() * candidates.length)];
+          el.rollingBox.textContent = '🎲 ' + sample.unit + ' — ' + sample.name + '（分機 ' + sample.ext + '）';
+
+          if (tick >= totalTicks) {
+            clearInterval(timer);
+            picked.forEach(function (winner) {
+              state.winners.push(winner);
+            });
+            state.isDrawing = false;
+            el.drawBtn.disabled = false;
+            el.rollingBox.textContent = '🎊 本輪抽出 ' + picked.length + ' 位得主！（累計中獎 ' + state.winners.length + ' 位）';
+            el.lotterySubMsg.textContent = '得獎名單已更新，可點擊「匯出中獎名單 (.csv)」留存';
+            renderWinners();
+            renderEligiblePool();
+            updateWinnerKpis();
+          }
+        }, 85);
+      }
+
+      function renderWinners() {
+        if (state.winners.length === 0) {
+          el.winnerGrid.innerHTML = '';
+          return;
+        }
+        el.winnerGrid.innerHTML = state.winners.map(function (w, idx) {
+          return (
+            '<div class="winner-chip">' +
+              '<div class="winner-rank">🏆 中獎第 ' + (idx + 1) + ' 名</div>' +
+              '<div class="winner-name">' + escapeHtml(w.name) + '</div>' +
+              '<div class="winner-meta">' + escapeHtml(w.unit) + '｜分機 ' + escapeHtml(w.ext) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderTable() {
+        if (!state.data) return;
+        const filterMode = el.recordFilter.value;
+        const keyword = el.searchInput.value.trim().toLowerCase();
+
+        let list = [];
+        if (filterMode === 'all') {
+          list = state.data.allRecords || [];
+        } else if (filterMode === 'perfect') {
+          list = state.data.eligibleParticipants || [];
+        } else {
+          list = state.data.validRecords || [];
+        }
+
+        if (keyword) {
+          list = list.filter(function (r) {
+            return (
+              r.name.toLowerCase().indexOf(keyword) >= 0 ||
+              r.unit.toLowerCase().indexOf(keyword) >= 0 ||
+              r.ext.toLowerCase().indexOf(keyword) >= 0
+            );
+          });
+        }
+
+        el.tableCountInfo.textContent = '共 ' + list.length + ' 筆';
+
+        if (list.length === 0) {
+          el.recordsTbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--muted); padding: 24px;">目前無符合條件之作答紀錄</td></tr>';
+          return;
+        }
+
+        el.recordsTbody.innerHTML = list.map(function (r, idx) {
+          const isAdopted = filterMode !== 'all' || r.isAdopted;
+          return (
+            '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td>' + escapeHtml(r.submittedAt) + '</td>' +
+              '<td>' + escapeHtml(r.unit) + '</td>' +
+              '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td>' + escapeHtml(r.ext) + '</td>' +
+              '<td>' + r.correctCount + ' / ' + r.totalQuestions + '</td>' +
+              '<td>' + r.score + ' 分</td>' +
+              '<td>' + (r.isPerfect ? '<span class="pill-ok">全對合格</span>' : '<span class="pill-muted">未全對</span>') + '</td>' +
+              '<td>' + (isAdopted ? '<span class="pill-ok">採計成績</span>' : '<span class="pill-muted">已被覆蓋</span>') + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function exportWinnersCsv() {
+        if (state.winners.length === 0) {
+          alert('尚未抽出中獎名單，請先進行抽獎。');
+          return;
+        }
+        const headers = ['中獎序號', '服務單位', '答題者姓名', '分機號碼', '答對題數', '換算分數', '提交時間'];
+        const rows = state.winners.map(function (w, idx) {
+          return [
+            idx + 1,
+            w.unit,
+            w.name,
+            w.ext,
+            w.correctCount + '/' + w.totalQuestions,
+            w.score,
+            w.submittedAt
+          ];
+        });
+        downloadCsv('115Q4廉政有獎徵答_中獎名單.csv', headers, rows);
+      }
+
+      function exportRecordsCsv(mode) {
+        if (!state.data) return;
+        const list = mode === 'all' ? (state.data.allRecords || []) : (state.data.validRecords || []);
+        if (list.length === 0) {
+          alert('目前沒有可供匯出的作答紀錄。');
+          return;
+        }
+        const headers = ['序號', '提交時間', '服務單位', '答題者姓名', '分機號碼', '答對題數', '換算分數', '是否全對合格', '是否為最終採計'];
+        const rows = list.map(function (r, idx) {
+          const isAdopted = mode === 'all' ? r.isAdopted : true;
+          return [
+            idx + 1,
+            r.submittedAt,
+            r.unit,
+            r.name,
+            r.ext,
+            r.correctCount + '/' + r.totalQuestions,
+            r.score,
+            r.isPerfect ? '是' : '否',
+            isAdopted ? '是' : '否(已有較新提交)'
+          ];
+        });
+        const filename = mode === 'all'
+          ? '115Q4廉政有獎徵答_全部原始提交明細.csv'
+          : '115Q4廉政有獎徵答_有效成績統計表.csv';
+        downloadCsv(filename, headers, rows);
+      }
+
+      function downloadCsv(filename, headers, rows) {
+        const csvCell = function (val) {
+          let s = String(val == null ? '' : val);
+          if (/^[=+\-@]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const lines = [headers.map(csvCell).join(',')].concat(
+          rows.map(function (row) { return row.map(csvCell).join(','); })
+        );
+        // 加入 UTF-8 BOM，確保台灣 Windows Excel 開啟繁體中文不亂碼
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* ==================== 本機 Demo Mode 資料計算 ==================== */
+      function buildDemoDashboardData() {
+        const answerKey = window.__DEMO_ANSWER_KEY__ || {};
+        const rawList = loadDemoRecords();
+        const qIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9'];
+
+        const rawRecords = rawList.map(function (r, idx) {
+          const answers = r.answers || {};
+          const questionCorrectMap = {};
+          let recalcCorrect = 0;
+
+          qIds.forEach(function (qId) {
+            const sel = (answers[qId] || []).slice().sort();
+            const exp = (answerKey[qId] || []).slice().sort();
+            const ok = arraysEqual(sel, exp);
+            questionCorrectMap[qId] = ok;
+            if (ok) recalcCorrect++;
+          });
+
+          const correctCount = Object.keys(answers).length > 0 ? recalcCorrect : Number(r.correctCount || 0);
+          return {
+            rowNumber: idx + 1,
+            submittedAt: r.submittedAt || '',
+            participantKey: r.participantKey || normalizeKey(r.unit, r.name, r.ext),
+            name: r.name || '',
+            unit: r.unit || '',
+            ext: r.ext || '',
+            correctCount: correctCount,
+            totalQuestions: TOTAL_QUESTIONS,
+            score: Math.round((correctCount / TOTAL_QUESTIONS) * 100),
+            isPerfect: correctCount === TOTAL_QUESTIONS,
+            answers: answers,
+            questionCorrectMap: questionCorrectMap
+          };
+        });
+
+        const latestMap = {};
+        rawRecords.forEach(function (rec) {
+          const prev = latestMap[rec.participantKey];
+          if (!prev || rec.submittedAt >= prev.submittedAt) {
+            latestMap[rec.participantKey] = rec;
+          }
+        });
+
+        const adoptedRowSet = {};
+        Object.keys(latestMap).forEach(function (k) {
+          adoptedRowSet[latestMap[k].rowNumber] = true;
+        });
+
+        const allRecords = rawRecords.map(function (rec) {
+          return Object.assign({}, rec, { isAdopted: Boolean(adoptedRowSet[rec.rowNumber]) });
+        }).reverse();
+
+        const validRecords = Object.keys(latestMap).map(function (k) {
+          return latestMap[k];
+        }).sort(function (a, b) {
+          return b.submittedAt.localeCompare(a.submittedAt);
+        });
+
+        const totalSubmissions = rawRecords.length;
+        const uniqueParticipants = validRecords.length;
+        const duplicateCount = totalSubmissions - uniqueParticipants;
+
+        let sumCorrect = 0;
+        let sumScore = 0;
+        let perfectCount = 0;
+
+        const correctDistribution = [];
+        for (let c = 0; c <= TOTAL_QUESTIONS; c++) {
+          correctDistribution.push({ correctCount: c, count: 0 });
+        }
+
+        const questionStats = qIds.map(function (qId, idx) {
+          return { qId: qId, index: idx + 1, type: qId === 'q7' ? 'multi' : 'single', correctCount: 0, rate: 0 };
+        });
+
+        validRecords.forEach(function (rec) {
+          sumCorrect += rec.correctCount;
+          sumScore += rec.score;
+          if (rec.isPerfect) perfectCount++;
+          const bucket = Math.max(0, Math.min(TOTAL_QUESTIONS, rec.correctCount));
+          correctDistribution[bucket].count++;
+
+          questionStats.forEach(function (qs) {
+            if (rec.questionCorrectMap[qs.qId]) qs.correctCount++;
+          });
+        });
+
+        questionStats.forEach(function (qs) {
+          qs.rate = uniqueParticipants > 0 ? Math.round((qs.correctCount / uniqueParticipants) * 100) : 0;
+        });
+
+        const eligibleParticipants = validRecords.filter(function (r) { return r.isPerfect; });
+        const now = new Date();
+        const deadline = new Date(DEFAULT_DEADLINE_ISO);
+
+        return {
+          ok: true,
+          deadlineIso: DEFAULT_DEADLINE_ISO,
+          deadlineDisplay: DEFAULT_DEADLINE_DISPLAY,
+          serverTimeDisplay: formatLocalDateTime(now),
+          isClosed: now.getTime() > deadline.getTime(),
+          totalQuestions: TOTAL_QUESTIONS,
+          stats: {
+            totalSubmissions: totalSubmissions,
+            uniqueParticipants: uniqueParticipants,
+            duplicateCount: duplicateCount,
+            perfectCount: perfectCount,
+            perfectRate: uniqueParticipants > 0 ? Math.round((perfectCount / uniqueParticipants) * 100) : 0,
+            averageCorrect: uniqueParticipants > 0 ? Number((sumCorrect / uniqueParticipants).toFixed(2)) : 0,
+            averageScore: uniqueParticipants > 0 ? Number((sumScore / uniqueParticipants).toFixed(1)) : 0
+          },
+          correctDistribution: correctDistribution,
+          questionStats: questionStats,
+          eligibleParticipants: eligibleParticipants,
+          validRecords: validRecords,
+          allRecords: allRecords
+        };
+      }
+
+      function seedDemoRecords() {
+        const samples = [
+          { name: '林志明', unit: '第二工務段', ext: '2101', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -180 },
+          { name: '陳雅婷', unit: '機電科', ext: '3052', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1'], q8:['3'], q9:['3'] }, offsetMin: -150 },
+          { name: '陳雅婷', unit: '機電科', ext: '3052', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -120 },
+          { name: '張家豪', unit: '政風室', ext: '1108', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -95 },
+          { name: '黃淑芬', unit: '秘書室', ext: '1205', answers: { q1:['1'], q2:['2'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -80 },
+          { name: '劉建宏', unit: '第一工務段', ext: '2014', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -60 },
+          { name: '吳佩珊', unit: '企劃科', ext: '1503', answers: { q1:['1'], q2:['1'], q3:['1'], q4:['3'], q5:['2'], q6:['2'], q7:['1','2'], q8:['3'], q9:['3'] }, offsetMin: -40 },
+          { name: '周冠宇', unit: '品管科', ext: '1809', answers: { q1:['1'], q2:['1'], q3:['3'], q4:['3'], q5:['2'], q6:['1'], q7:['1','3'], q8:['3'], q9:['3'] }, offsetMin: -15 }
+        ];
+        const records = loadDemoRecords();
+        const base = Date.now();
+        samples.forEach(function (s) {
+          const t = new Date(base + s.offsetMin * 60000);
+          records.push({
+            submittedAt: formatLocalDateTime(t),
+            participantKey: normalizeKey(s.unit, s.name, s.ext),
+            name: s.name,
+            unit: s.unit,
+            ext: s.ext,
+            answers: s.answers
+          });
+        });
+        safeSetStorage(DEMO_STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function loadDemoRecords() {
+        try {
+          const raw = safeGetStorage(DEMO_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function normalizeKey(unit, name, ext) {
+        const norm = function (v) { return String(v || '').replace(/\u3000/g, ' ').replace(/\s+/g, '').toLowerCase(); };
+        return [norm(unit), norm(name), norm(ext)].join('|');
+      }
+
+      function arraysEqual(a, b) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] !== b[i]) return false;
+        }
+        return true;
+      }
+
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+      function formatLocalDateTime(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+          pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
